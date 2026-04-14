@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import struct
 import zlib
 from dataclasses import dataclass
@@ -36,16 +37,33 @@ def run(project_root: Path, force: bool = False) -> int:
         print("[ERROR] No pages were parsed from manga script markdown.")
         return 1
 
+    company_name = _infer_company_name(script_path)
+
     manga_root = project_root / "output" / "manga"
     css_dir = manga_root / "css"
     images_dir = manga_root / "images"
+    panel_images_dir = manga_root / "panel_images"
     manga_root.mkdir(parents=True, exist_ok=True)
     css_dir.mkdir(parents=True, exist_ok=True)
     images_dir.mkdir(parents=True, exist_ok=True)
+    panel_images_dir.mkdir(parents=True, exist_ok=True)
 
     _write_text(css_dir / "style.css", _style_css(), force)
     _write_text(css_dir / "print.css", _print_css(), force)
     _ensure_panel_images(pages=pages, images_dir=images_dir, force=force)
+    _sync_panel_images(images_dir=images_dir, panel_images_dir=panel_images_dir, force=force)
+
+    prompt_records = _build_prompt_records(company_name=company_name, pages=pages)
+    _write_text(
+        manga_root / "image_prompt_list.json",
+        json.dumps(prompt_records, ensure_ascii=False, indent=2) + "\n",
+        force,
+    )
+    _write_text(
+        manga_root / "image_prompt_list.md",
+        _render_prompt_markdown(prompt_records),
+        force,
+    )
 
     page_files: list[str] = []
     for page in pages:
@@ -59,6 +77,7 @@ def run(project_root: Path, force: bool = False) -> int:
 
     manifest = {
         "source_script": str(script_path),
+        "company_name": company_name,
         "pages": [
             {
                 "page_no": page.page_no,
@@ -83,9 +102,62 @@ def run(project_root: Path, force: bool = False) -> int:
         force,
     )
 
-    print("[INFO] Step5 completed")
+    print("[INFO] Step5 completed with business-manga-generator outputs")
     print(f"[INFO] Open: {manga_root / 'index.html'}")
     return 0
+
+
+def _infer_company_name(script_path: Path) -> str:
+    parts = [p.lower() for p in script_path.parts]
+    if "companies" in parts:
+        idx = parts.index("companies")
+        if idx + 1 < len(script_path.parts):
+            return script_path.parts[idx + 1]
+    return "sample_company"
+
+
+def _build_prompt_records(company_name: str, pages: list[Page]) -> list[dict]:
+    records: list[dict] = []
+    for page in pages:
+        for panel in page.panels:
+            prompt = _build_prompt(company_name=company_name, page=page, panel=panel)
+            records.append(
+                {
+                    "company_name": company_name,
+                    "page_no": page.page_no,
+                    "panel_no": panel.panel_no,
+                    "image_file": panel.image_file,
+                    "scene": panel.narration,
+                    "dialogue": panel.dialogue,
+                    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+                    "prompt": prompt,
+                }
+            )
+    return records
+
+
+def _build_prompt(company_name: str, page: Page, panel: Panel) -> str:
+    dialogue = panel.dialogue if panel.dialogue else "セリフなし"
+    return (
+        f"{company_name} を題材にした就活生向けビジネス漫画。"
+        f"Page {page.page_no} Panel {panel.panel_no}。"
+        f"場面: {panel.narration}。"
+        f"セリフ: {dialogue}。"
+        "日本のビジネス漫画風、白黒、シンプル線画、誇張なし、"
+        "教育用途で読みやすい構図。"
+    )
+
+
+def _render_prompt_markdown(prompt_records: list[dict]) -> str:
+    lines = ["# image_prompt_list", ""]
+    for rec in prompt_records:
+        lines.append(f"## Page {rec['page_no']} / Panel {rec['panel_no']}")
+        lines.append(f"- image_file: `{rec['image_file']}`")
+        lines.append(f"- scene: {rec['scene']}")
+        lines.append(f"- dialogue: {rec['dialogue'] or '（なし）'}")
+        lines.append(f"- prompt: {rec['prompt']}")
+        lines.append("")
+    return "\n".join(lines)
 
 
 def _ensure_panel_images(pages: list[Page], images_dir: Path, force: bool) -> None:
@@ -100,13 +172,18 @@ def _ensure_panel_images(pages: list[Page], images_dir: Path, force: bool) -> No
             print(f"[WRITE] {image_path}")
 
 
+def _sync_panel_images(images_dir: Path, panel_images_dir: Path, force: bool) -> None:
+    for image_path in sorted(images_dir.glob("panel*.png")):
+        target = panel_images_dir / image_path.name
+        if target.exists() and not force:
+            continue
+        shutil.copyfile(image_path, target)
+        print(f"[WRITE] {target}")
+
+
 def _build_monochrome_panel_png(page_no: int, panel_no: int) -> bytes:
     width, height = 1200, 900
     pixels = bytearray([255] * (width * height))
-
-    def set_px(x: int, y: int, v: int) -> None:
-        if 0 <= x < width and 0 <= y < height:
-            pixels[y * width + x] = v
 
     def fill_rect(x0: int, y0: int, x1: int, y1: int, v: int) -> None:
         x0 = max(0, x0)
@@ -118,32 +195,27 @@ def _build_monochrome_panel_png(page_no: int, panel_no: int) -> bytes:
             for x in range(x0, x1 + 1):
                 pixels[row + x] = v
 
-    # Outer frame (black border)
     fill_rect(0, 0, width - 1, 10, 0)
     fill_rect(0, height - 11, width - 1, height - 1, 0)
     fill_rect(0, 0, 10, height - 1, 0)
     fill_rect(width - 11, 0, width - 1, height - 1, 0)
 
-    # Top title band
     fill_rect(20, 20, width - 21, 120, 230)
     fill_rect(20, 20, width - 21, 24, 0)
     fill_rect(20, 116, width - 21, 120, 0)
 
-    # Main scene box
     fill_rect(60, 170, width - 61, 620, 245)
     fill_rect(60, 170, width - 61, 174, 0)
     fill_rect(60, 616, width - 61, 620, 0)
     fill_rect(60, 170, 64, 620, 0)
     fill_rect(width - 65, 170, width - 61, 620, 0)
 
-    # Dialogue box
     fill_rect(100, 670, width - 101, 840, 250)
     fill_rect(100, 670, width - 101, 674, 0)
     fill_rect(100, 836, width - 101, 840, 0)
     fill_rect(100, 670, 104, 840, 0)
     fill_rect(width - 105, 670, width - 101, 840, 0)
 
-    # Visual variety per panel
     seed = (page_no * 17 + panel_no * 29) % 5
     if seed == 0:
         fill_rect(130, 230, 360, 560, 220)
@@ -161,7 +233,6 @@ def _build_monochrome_panel_png(page_no: int, panel_no: int) -> bytes:
         fill_rect(150, 220, 1030, 420, 232)
         fill_rect(150, 450, 1030, 600, 220)
 
-    # Tiny corner markers for deterministic uniqueness
     marker_x = 40 + panel_no * 12
     marker_y = 40 + page_no * 8
     fill_rect(marker_x, marker_y, marker_x + 40, marker_y + 20, 0)
@@ -172,7 +243,7 @@ def _build_monochrome_panel_png(page_no: int, panel_no: int) -> bytes:
 def _encode_png_gray(width: int, height: int, pixels: bytearray) -> bytes:
     raw = bytearray()
     for y in range(height):
-        raw.append(0)  # filter type None
+        raw.append(0)
         start = y * width
         raw.extend(pixels[start : start + width])
 

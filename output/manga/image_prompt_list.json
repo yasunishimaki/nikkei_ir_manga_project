@@ -1,0 +1,62 @@
+[
+  {
+    "company_name": "sample_company",
+    "page_no": 1,
+    "panel_no": 1,
+    "image_file": "panel1.png",
+    "scene": "就活生が統合報告書を開いて悩んでいる",
+    "dialogue": "何を読めば企業理解につながるのかな?",
+    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+    "prompt": "sample_company を題材にした就活生向けビジネス漫画。Page 1 Panel 1。場面: 就活生が統合報告書を開いて悩んでいる。セリフ: 何を読めば企業理解につながるのかな?。日本のビジネス漫画風、白黒、シンプル線画、誇張なし、教育用途で読みやすい構図。"
+  },
+  {
+    "company_name": "sample_company",
+    "page_no": 1,
+    "panel_no": 2,
+    "image_file": "panel2.png",
+    "scene": "先輩がポイントを説明する",
+    "dialogue": "事業、強み、人材戦略を見ると全体像がつかめるよ。",
+    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+    "prompt": "sample_company を題材にした就活生向けビジネス漫画。Page 1 Panel 2。場面: 先輩がポイントを説明する。セリフ: 事業、強み、人材戦略を見ると全体像がつかめるよ。。日本のビジネス漫画風、白黒、シンプル線画、誇張なし、教育用途で読みやすい構図。"
+  },
+  {
+    "company_name": "sample_company",
+    "page_no": 2,
+    "panel_no": 1,
+    "image_file": "panel3.png",
+    "scene": "人材育成のページを二人で確認している",
+    "dialogue": "研修制度とキャリアパスが具体的に書かれているね。",
+    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+    "prompt": "sample_company を題材にした就活生向けビジネス漫画。Page 2 Panel 1。場面: 人材育成のページを二人で確認している。セリフ: 研修制度とキャリアパスが具体的に書かれているね。。日本のビジネス漫画風、白黒、シンプル線画、誇張なし、教育用途で読みやすい構図。"
+  },
+  {
+    "company_name": "sample_company",
+    "page_no": 2,
+    "panel_no": 2,
+    "image_file": "panel4.png",
+    "scene": "就活生がノートにメモを整理する",
+    "dialogue": "自分が3年後にどう成長したいかも書けそう。",
+    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+    "prompt": "sample_company を題材にした就活生向けビジネス漫画。Page 2 Panel 2。場面: 就活生がノートにメモを整理する。セリフ: 自分が3年後にどう成長したいかも書けそう。。日本のビジネス漫画風、白黒、シンプル線画、誇張なし、教育用途で読みやすい構図。"
+  },
+  {
+    "company_name": "sample_company",
+    "page_no": 3,
+    "panel_no": 1,
+    "image_file": "panel5.png",
+    "scene": "中期戦略と投資計画の図を見ながら会話する",
+    "dialogue": "この会社は将来の重点分野が明確で安心感があるね。",
+    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+    "prompt": "sample_company を題材にした就活生向けビジネス漫画。Page 3 Panel 1。場面: 中期戦略と投資計画の図を見ながら会話する。セリフ: この会社は将来の重点分野が明確で安心感があるね。。日本のビジネス漫画風、白黒、シンプル線画、誇張なし、教育用途で読みやすい構図。"
+  },
+  {
+    "company_name": "sample_company",
+    "page_no": 3,
+    "panel_no": 2,
+    "image_file": "panel6.png",
+    "scene": "就活生が自信を持ってうなずく",
+    "dialogue": "統合報告書の内容を根拠に志望動機を作ってみるよ!",
+    "style": "Japanese business manga, university student audience, monochrome, simple line art, educational, not exaggerated",
+    "prompt": "sample_company を題材にした就活生向けビジネス漫画。Page 3 Panel 2。場面: 就活生が自信を持ってうなずく。セリフ: 統合報告書の内容を根拠に志望動機を作ってみるよ!。日本のビジネス漫画風、白黒、シンプル線画、誇張なし、教育用途で読みやすい構図。"
+  }
+]
