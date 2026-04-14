@@ -1,0 +1,28 @@
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+body {
+  background: #fff !important;
+}
+
+.page,
+.index-page {
+  max-width: none;
+  padding: 0;
+}
+
+a {
+  color: #000;
+  text-decoration: none;
+}
+
+.panel {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.panel-image-wrap {
+  min-height: 180px;
+}

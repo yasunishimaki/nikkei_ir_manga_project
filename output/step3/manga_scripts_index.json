@@ -1,0 +1,8 @@
+{
+  "companies": [
+    {
+      "company_id": "sample_company",
+      "script_path": "C:\\Users\\go832\\Documents\\Desktop\\Codex\\nikkei_ir_manga_project\\companies\\sample_company\\manga\\manga_script.md"
+    }
+  ]
+}

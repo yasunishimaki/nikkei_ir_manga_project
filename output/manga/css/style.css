@@ -1,0 +1,148 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f7f7f7;
+  --ink: #111;
+  --line: #222;
+  --muted: #666;
+  --panel-bg: #fff;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.6;
+}
+
+.page,
+.index-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.page-header,
+.index-header {
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.page-number {
+  margin: 0;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+h1 {
+  margin: 6px 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--ink);
+}
+
+.panels {
+  display: grid;
+  gap: 14px;
+}
+
+.panel {
+  border: 2px solid var(--line);
+  background: var(--panel-bg);
+}
+
+.panel-header {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 10px;
+  font-weight: 700;
+}
+
+.panel-frame {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.panel-image-wrap {
+  position: relative;
+  min-height: 220px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    45deg,
+    #fefefe,
+    #fefefe 12px,
+    #f5f5f5 12px,
+    #f5f5f5 24px
+  );
+}
+
+.panel-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.panel-placeholder {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.panel-image-wrap.is-missing .panel-placeholder {
+  display: flex;
+}
+
+.panel-text {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+}
+
+.narration,
+.dialogue {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.narration .label,
+.dialogue .label {
+  display: inline-block;
+  min-width: 6.5em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.index-nav ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.index-nav li {
+  margin: 8px 0;
+}
+
+@media (min-width: 768px) {
+  .panels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel {
+    min-height: 100%;
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "source_script": "C:\\Users\\go832\\Documents\\Desktop\\Codex\\nikkei_ir_manga_project\\companies\\sample_company\\manga\\manga_script.md",
+  "pages": [
+    {
+      "page_no": 1,
+      "title": "Page 1 企業理解の導入",
+      "file": "page1.html",
+      "panels": [
+        {
+          "panel_no": 1,
+          "image_file": "panel1.png",
+          "narration": "就活生が統合報告書を開いて悩んでいる",
+          "dialogue": "何を読めば企業理解につながるのかな?"
+        },
+        {
+          "panel_no": 2,
+          "image_file": "panel2.png",
+          "narration": "先輩がポイントを説明する",
+          "dialogue": "事業、強み、人材戦略を見ると全体像がつかめるよ。"
+        }
+      ]
+    },
+    {
+      "page_no": 2,
+      "title": "Page 2 働くイメージを具体化する",
+      "file": "page2.html",
+      "panels": [
+        {
+          "panel_no": 1,
+          "image_file": "panel3.png",
+          "narration": "人材育成のページを二人で確認している",
+          "dialogue": "研修制度とキャリアパスが具体的に書かれているね。"
+        },
+        {
+          "panel_no": 2,
+          "image_file": "panel4.png",
+          "narration": "就活生がノートにメモを整理する",
+          "dialogue": "自分が3年後にどう成長したいかも書けそう。"
+        }
+      ]
+    },
+    {
+      "page_no": 3,
+      "title": "Page 3 志望動機に落とし込む",
+      "file": "page3.html",
+      "panels": [
+        {
+          "panel_no": 1,
+          "image_file": "panel5.png",
+          "narration": "中期戦略と投資計画の図を見ながら会話する",
+          "dialogue": "この会社は将来の重点分野が明確で安心感があるね。"
+        },
+        {
+          "panel_no": 2,
+          "image_file": "panel6.png",
+          "narration": "就活生が自信を持ってうなずく",
+          "dialogue": "統合報告書の内容を根拠に志望動機を作ってみるよ!"
+        }
+      ]
+    }
+  ]
+}

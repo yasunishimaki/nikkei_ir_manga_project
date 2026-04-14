@@ -1,0 +1,7 @@
+{
+  "step": 1,
+  "description": "Stub: winners -> pdf discovery -> download -> text extract -> basic summary",
+  "generated_at": "2026-03-12T09:38:06+09:00",
+  "status": "scaffold_only",
+  "next": "Implement real winner source and PDF extraction logic."
+}

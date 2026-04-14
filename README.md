@@ -1,159 +1,97 @@
 # nikkei_ir_manga_project
 
-第5回日経統合報告書アワードの受賞企業を対象に、統合報告書PDF収集から就活生向け情報抽出、漫画解説書原稿生成、最終的な漫画制作までを段階的に自動化するPythonプロジェクトです。
+第5回日経統合報告書アワード（グランプリ + 準グランプリ企業12社）を対象に、
+統合報告書PDFの収集から就活生向け情報抽出、漫画解説原稿、handbook、HTML漫画までを
+段階実行で構築するPythonプロジェクトです。
 
-## このプロジェクトで実現すること
-1. 受賞企業一覧を取得する
-2. 各社の統合報告書PDFを見つけて `companies/` 配下に保存する
-3. PDF本文から就活生向け情報を抽出し、JSON/Markdownで保存する
-4. 企業ごとの漫画解説書原稿をMarkdownで保存する
-5. 原稿をもとに実際の漫画（スライド/画像）を生成する
+## 目的
+- 受賞企業一覧を取得
+- 各社の統合報告書PDFを探索・保存
+- 本文を抽出して就活生向けに要点化
+- 企業別漫画解説原稿を生成
+- 最終的にWebで読めてPDF化しやすいHTML漫画を生成
 
-## 第1段階から安全に進める設計
-- `main.py` で `--stage 1..5` を指定して段階実行
-- Stage 1 は「ローカル雛形作成のみ」でネットワークアクセスなし
-- Stage 2〜5 は現時点で未実装ガード（誤って危険な処理が走らない）
-- 既存ファイルの上書きは `--force` 指定時のみ
+## 実装ステップ（--step 1〜5）
+1. `Step1`: 受賞企業一覧取得、PDF探索、PDF保存、本文抽出、basic summary JSON保存
+2. `Step2`: 就活生向け観点の情報抽出、企業比較表生成
+3. `Step3`: 企業ごとの漫画解説原稿生成
+4. `Step4`: 比較表 + 漫画原稿からhandbook生成
+5. `Step5`: 漫画原稿MarkdownからHTML + CSSベースの漫画ページ生成
 
 ## 実行方法
 ```bash
-python main.py --stage 1
+python main.py --step 1
+python main.py --step 2
+python main.py --step 3
+python main.py --step 4
+python main.py --step 5
 ```
 
-上書きしたい場合:
+補助オプション:
 ```bash
-python main.py --stage 1 --force
+python main.py --step 5 --project-root .
+python main.py --step 5 --force
 ```
 
-## 現在実装済み（最小）
-- `main.py` による段階実行CLI
-- `src/nikkei_ir_manga/stages.py`
-  - Stage 1: ディレクトリ初期化 + `data/award/winners_normalized.json` テンプレート作成
-  - Stage 2〜5: 未実装メッセージを返す安全ガード
-- `pyproject.toml`（Pythonプロジェクト雛形）
+- `--force`: 既存出力を上書き
+- `--project-root`: 実行対象ルートを指定
 
-## ディレクトリ構成案
+## ディレクトリ方針
 ```text
 nikkei_ir_manga_project/
-  README.md
-  project_plan.md
-  pyproject.toml
-  main.py
   data/
     award/
-      winners_normalized.json
-    logs/
+    raw/
+    interim/
   companies/
     <company_id>/
       source/
-        integrated_report_YYYY.pdf
       extracted/
-        text_chunks.json
-        jobhunting_summary.json
-        jobhunting_summary.md
       manga/
-        manga_script.md
-        storyboard.json
-        assets/
-        final/
-          manga_slides.pptx
-          manga_pages/
-  prompts/
-    extract_jobhunting_info.md
-    generate_manga_script.md
-    generate_storyboard.md
-  src/
-    nikkei_ir_manga/
-      __init__.py
-      stages.py
-      pipelines/
-      services/
-        winner_sources/
-        ir_discovery/
-        pdf/
-        llm/
-        render/
-          canva_adapter.py
-          chatgpt_adapter.py
-          slide_renderer.py
-  tests/
+  output/
+    step1/
+    step2/
+    step3/
+    step4/
+    manga/
+      index.html
+      page1.html
+      page2.html
+      css/
+        style.css
+        print.css
+      images/
+      panel_images/
+      image_prompt_list.md
+      image_prompt_list.json
+  logs/
 ```
 
-## 使用技術案
-- Python 3.11+
-- `httpx`（Web取得）
-- `beautifulsoup4`, `lxml`（HTML解析）
-- `pypdf` / `pdfplumber`（PDF抽出）
-- `pydantic`（スキーマ）
-- `pytest`（テスト）
-- `ruff`（コード品質）
+### `data/`
+- 外部取得データ・中間データを保存
 
-Stage 5候補:
-- Canva API連携（利用可能な権限/API範囲を事前確認）
-- ChatGPT APIでコマ割り案・画像プロンプト生成
-- 代替としてPPTX/HTML出力を先に作り、手動でCanvaへインポート
+### `companies/`
+- 企業単位成果物を保存
+- `source/` PDF、`extracted/` JSON/Markdown、`manga/` 漫画原稿
 
-## 処理フロー図（文章）
-1. Stage 1: 初期化
-- ディレクトリとテンプレートを作成
+### `output/`
+- ステップ実行で生成される成果物を保存
+- Step5は `output/manga/` にHTML漫画一式を生成
 
-2. Stage 2: 収集
-- 受賞企業一覧の正規化
-- IRページ探索・PDF候補判定
-- PDFを `companies/<company_id>/source/` に保存
+### `logs/`
+- 実行ログ・調査用ログを保存
 
-3. Stage 3: 抽出
-- PDF本文抽出とチャンク化
-- 就活生向け要点を構造化
-- `extracted/` にJSON/Markdown保存
+## Step5（新仕様）
+- 漫画原稿Markdownを読み込み
+- `#` 見出しをページ、`##` 見出しをコマとして解析
+- `page1.html`, `page2.html` ... と `index.html` を生成
+- 共通CSS (`css/style.css`) と印刷用CSS (`css/print.css`) を生成
+- 各コマに画像領域・ナレーション・セリフを配置
+- 画像未配置時はプレースホルダ表示（レイアウト崩れ防止）
+- コマ画像の自動生成と `panel_images/` 同期を実施
+- `image_prompt_list.md` / `image_prompt_list.json` を生成
 
-4. Stage 4: 原稿生成
-- 抽出結果をもとに漫画解説書を生成
-- `manga/manga_script.md` を保存
-
-5. Stage 5: 漫画制作
-- 原稿をコマ単位の `storyboard.json` に分解
-- 画像生成/素材配置/吹き出し配置を実行
-- `manga/final/` に最終成果物（PPTX/画像）を保存
-
-## 実装を5段階に分けたタスクリスト
-1. Stage 1（実装済み: 安全ブートストラップ）
-- [x] `main.py` の段階実行
-- [x] 必須ディレクトリ作成
-- [x] `winners_normalized.json` テンプレート生成
-- [x] 上書き防止（`--force` のみ上書き）
-
-2. Stage 2（次に実装）
-- [ ] 受賞企業一覧の取得（最初は手動JSON入力）
-- [ ] IR URL候補生成とURL正規化
-- [ ] PDF候補抽出とスコアリング
-- [ ] PDFダウンロードとメタデータ保存
-
-3. Stage 3
-- [ ] PDFテキスト抽出
-- [ ] 就活生向け情報抽出（JSON/Markdown）
-- [ ] 根拠ページ情報の付与
-
-4. Stage 4
-- [ ] 漫画原稿テンプレート定義
-- [ ] 企業ごとの `manga_script.md` 生成
-- [ ] 原稿の必須セクション検証
-
-5. Stage 5
-- [ ] `storyboard.json` 生成（ページ/コマ/セリフ/絵コンテ）
-- [ ] レンダラー（Canva or ChatGPT or PPTX）実装
-- [ ] 画像/スライド生成と `manga/final/` 出力
-- [ ] 失敗時に手動編集しやすい中間ファイル出力
-
-## Canva/外部ツール連携の考え方
-- Codex単体でCanvaへ常時直接接続できるとは限らないため、通常はAPI連携スクリプトか中間形式（PPTX/PNG/JSON）を使う設計が安全です。
-- まずは「Canva非依存の `storyboard.json` + `manga_slides.pptx`」を作ると、Canvaでも他ツールでも再利用できます。
-- ChatGPTだけで完結させる場合は、画像生成とレイアウト指定をAPI経由で行い、最終出力を画像/PPTXに保存する方針が現実的です。
-
-## 次に何を実装すべきか
-1. Stage 2の `fetch_winners.py`
-2. Stage 2の `discover_ir_pdf.py`
-3. Stage 2の `download_pdf.py`
-4. `stages.py` の Stage 2 接続
-
-詳細は `project_plan.md` を参照してください。
+## 拡張方針
+- 各ステップ処理は `src/nikkei_ir_manga/pipelines/stepX_*.py` に実装
+- Step5は `src/nikkei_ir_manga/pipelines/render_manga.py` を中核に拡張
+- Canva等の外部ツールは将来アダプタとして追加（必須依存にしない）

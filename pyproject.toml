@@ -1,0 +1,17 @@
+[project]
+name = "nikkei-ir-manga-project"
+version = "0.1.0"
+description = "Pipeline for Nikkei integrated report collection and manga script generation"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
